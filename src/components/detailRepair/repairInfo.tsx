@@ -47,15 +47,15 @@ const RepairInfo = (props: Props) => {
       <Row style={{ alignItems: 'center' }}>
         <DetailInfo
           title="Họ và tên"
-          content={repairDetail?.customer.name || ''}
+          content={repairDetail?.customer?.name || ''}
         />
         <DetailInfo
           title="Số điện thoại"
-          content={repairDetail?.customer.phone || ''}
+          content={repairDetail?.customer?.phone || ''}
         />
         <DetailInfo
           title="Địa chỉ"
-          content={repairDetail?.customer.address || ''}
+          content={repairDetail?.customer?.address || ''}
         />
       </Row>
       <Divider
@@ -69,45 +69,45 @@ const RepairInfo = (props: Props) => {
       <Row style={{ alignItems: 'center' }}>
         <DetailInfo
           title="Biển số xe"
-          content={repairDetail?.vehicle_infor.licensePlates || ''}
+          content={repairDetail?.vehicle_infor?.licensePlates || ''}
         />
         <DetailInfo
           title="Số khung"
-          content={repairDetail?.vehicle_infor.frameNumber || ''}
+          content={repairDetail?.vehicle_infor?.frameNumber || ''}
         />
         <DetailInfo
           title="Hãng xe"
-          content={repairDetail?.vehicle_infor.brand.name || ''}
+          content={repairDetail?.vehicle_infor?.brand?.name || ''}
         />
       </Row>
       {/* Row 3 */}
       <Row style={{ alignItems: 'center' }}>
         <DetailInfo
           title="Loại xe"
-          content={repairDetail?.vehicle_infor.type_vehicle || ''}
+          content={repairDetail?.vehicle_infor?.type_vehicle || ''}
         />
         <DetailInfo
           title="Màu sơn"
-          content={repairDetail?.vehicle_infor.color || ''}
+          content={repairDetail?.vehicle_infor?.color || ''}
         />
         <DetailInfo
           title="Model"
-          content={repairDetail?.vehicle_infor.model || ''}
+          content={repairDetail?.vehicle_infor?.model || ''}
         />
       </Row>
       {/* Row 4 */}
       <Row style={{ alignItems: 'center' }}>
         <DetailInfo
           title="Năm sản xuất"
-          content={repairDetail?.vehicle_infor.yearProduct || ''}
+          content={repairDetail?.vehicle_infor?.yearProduct || ''}
         />
         <DetailInfo
           title="Dung tích"
-          content={repairDetail?.vehicle_infor.capacity || ''}
+          content={repairDetail?.vehicle_infor?.capacity || ''}
         />
         <DetailInfo
           title="Số KM"
-          content={formatPrice(repairDetail?.vehicle_infor.kmNumber || 0)}
+          content={formatPrice(repairDetail?.vehicle_infor?.kmNumber || 0)}
         />
       </Row>
       <Divider
@@ -121,7 +121,11 @@ const RepairInfo = (props: Props) => {
         <DetailInfo title="Mã phiếu" content={repairDetail?.code || ''} />
         <DetailInfo
           title="Ngày lập"
-          content={dayjs(repairDetail?.created_at).format('DD/MM/YYYY') || ''}
+          content={
+            repairDetail?.created_at
+              ? dayjs(repairDetail.created_at).format('DD/MM/YYYY')
+              : ''
+          }
         />
         <DetailInfo title="Dịch vụ" content={repairDetail?.service || ''} />
       </Row>
@@ -170,7 +174,9 @@ const RepairInfo = (props: Props) => {
         <DetailInfo
           title="Ngày hẹn"
           content={
-            dayjs(repairDetail?.appointmentDate).format('DD/MM/YYYY') || ''
+            repairDetail?.appointmentDate
+              ? dayjs(repairDetail.appointmentDate).format('DD/MM/YYYY')
+              : ''
           }
         />
         <DetailInfo
@@ -181,7 +187,7 @@ const RepairInfo = (props: Props) => {
       <Row style={{ alignItems: 'center' }}>
         <DetailInfo
           title="Người nhận"
-          content={repairDetail?.user.name || ''}
+          content={repairDetail?.user?.name || ''}
         />
         <DetailInfo title="Ghi chú" content={repairDetail?.note || ''} />
         <DetailInfo

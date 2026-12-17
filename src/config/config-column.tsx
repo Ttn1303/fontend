@@ -1,7 +1,6 @@
 import { ColumnsType } from 'antd/es/table'
 import { TableInventoryData } from '@/types/config'
 import { Repair } from '@/types/repair'
-import dayjs from 'dayjs'
 import { statesSelect } from './state'
 import { Tag } from 'antd'
 

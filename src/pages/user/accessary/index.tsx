@@ -51,8 +51,13 @@ const Page: NextPageWithLayout = () => {
   }
 
   const fetchListGroupAccessaryService = async () => {
-    const group = await accessaryService.getListGroup()
-    formatGroup(group)
+    try {
+      const group = await accessaryService.getListGroup()
+      if (group) formatGroup(group)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
+    }
   }
 
   useEffect(() => {
@@ -62,9 +67,9 @@ const Page: NextPageWithLayout = () => {
 
   const formatGroup = (groups: AccessaryGroup[]) => {
     const options = [{ value: '', label: '-- Nhóm hàng --' }]
-    groups.forEach(val => {
+    ;(groups || []).forEach(val => {
       options.push({
-        value: val.id.toString(),
+        value: val.id?.toString() || '',
         label: val.name
       })
     })

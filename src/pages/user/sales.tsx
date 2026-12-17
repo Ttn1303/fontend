@@ -5,11 +5,19 @@ import User from '@/components/layouts/user'
 import { Chart } from '@/config/chart'
 import { repairService } from '@/services/repair'
 
+import { notification } from 'antd'
+import { notificationError } from '@/helpers/notification'
+
 const Page: NextPageWithLayout = () => {
   const [sale, getSale] = useState<number[]>([])
   const fetchSales = async () => {
-    const sales = await repairService.getSales()
-    if (sales) getSale(sales)
+    try {
+      const sales = await repairService.getSales()
+      if (sales) getSale(sales)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
+    }
   }
 
   useEffect(() => {
@@ -18,7 +26,7 @@ const Page: NextPageWithLayout = () => {
 
   return (
     <div style={{ display: 'flex', width: '900px', height: '900px' }}>
-      <Chart sales={sale}/>
+      <Chart sales={sale} />
     </div>
   )
 }

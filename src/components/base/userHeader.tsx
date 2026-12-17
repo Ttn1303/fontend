@@ -2,7 +2,6 @@ import React from 'react'
 
 import { LogoutOutlined, UserOutlined } from '@ant-design/icons'
 import { Avatar, Button, Popconfirm, Popover } from 'antd'
-import UserDropdown from './userDropdown'
 import { UserInfo } from '@/types/user'
 import { useRouter } from 'next/router'
 
@@ -24,7 +23,7 @@ const UserDesktop = (prop: Prop) => {
         trigger="click"
       >
         <div style={{ cursor: 'pointer' }}>
-          <span>Xin chào, {user.name}</span>
+          <span>Xin chào, {user?.name}</span>
           <Avatar
             style={{ marginLeft: '5px' }}
             shape="circle"

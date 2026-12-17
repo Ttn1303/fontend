@@ -18,22 +18,20 @@ import { TableInventoryData } from '@/types/config'
 import { accessaryService } from '@/services/accessary'
 import { AccessaryGroup } from '@/types/accessary'
 import dayjs, { Dayjs } from 'dayjs'
-import { InventoryPayload } from '@/types/inventory'
 
 const Page: NextPageWithLayout = () => {
   const { RangePicker } = DatePicker
   const [groupOptions, setGroupOptions] = useState<SelectProps['options']>([])
 
   // Filter
-  const [date, setDate] = useState<string[]>([])
   const [group, setGroup] = useState<string>('')
 
   // Pagination
-  const [total, setTotal] = useState<number>(paginationConfig.total)
+  const [total] = useState<number>(paginationConfig.total)
   const [page, setPage] = useState<number>(paginationConfig.page)
   const [pageSize, setPageSize] = useState<number>(paginationConfig.page_size)
 
-  const [loading, setLoading] = useState<boolean>(false)
+  const [loading] = useState<boolean>(false)
 
   const getCurrentPage = (page: number, pageSize: number) => {
     setPage(page)
@@ -41,38 +39,20 @@ const Page: NextPageWithLayout = () => {
   }
 
   const fetchListGroupAccessaryService = async () => {
-    const group = await accessaryService.getListGroup()
-    formatGroup(group)
-  }
-
-  const fetchListInventory = async () => {
     try {
-      setLoading(true)
-      const payload: InventoryPayload = {
-        date: date,
-        group: group,
-        page: page,
-        page_size: pageSize
-      }
-      // const response = await ticketService.getList(payload)
-      // if (response) {
-      //   setTickets(response.tickets)
-      //   setTotal(response.total)
-      //   setPage(response.page)
-      // }
+      const group = await accessaryService.getListGroup()
+      if (group) formatGroup(group)
     } catch {
       notification.destroy()
       notificationError('Không tìm thấy dữ liệu')
-    } finally {
-      setLoading(false)
     }
   }
 
   const formatGroup = (groups: AccessaryGroup[]) => {
     const options = [{ value: '', label: '-- Nhóm hàng --' }]
-    groups.forEach(val => {
+    ;(groups || []).forEach(val => {
       options.push({
-        value: val.id.toString(),
+        value: val.id?.toString() || '',
         label: val.name
       })
     })
@@ -83,18 +63,6 @@ const Page: NextPageWithLayout = () => {
     fetchListGroupAccessaryService()
     // fetchListInventory()
   }, [page, pageSize])
-
-  const onRangeChange = (
-    dates: null | (Dayjs | null)[],
-    dateStrings: string[]
-  ) => {
-    if (dates) {
-      console.log('From: ', dateStrings[0], ', to: ', dateStrings[1])
-      setDate([dateStrings[0], dateStrings[1]])
-    } else {
-      console.log('Clear')
-    }
-  }
 
   const rangePresets: {
     label: string
@@ -115,7 +83,7 @@ const Page: NextPageWithLayout = () => {
       unit: 'Bộ',
       import: 5,
       export: 1,
-      total:113
+      total: 113
     },
     {
       key: 2,
@@ -125,7 +93,7 @@ const Page: NextPageWithLayout = () => {
       unit: 'Bộ',
       import: 10,
       export: 5,
-      total:98
+      total: 98
     },
     {
       key: 3,
@@ -135,7 +103,7 @@ const Page: NextPageWithLayout = () => {
       unit: 'Cái',
       import: 5,
       export: 1,
-      total:40
+      total: 40
     },
     {
       key: 4,
@@ -145,7 +113,7 @@ const Page: NextPageWithLayout = () => {
       unit: 'Bình',
       import: 8,
       export: 4,
-      total:50
+      total: 50
     },
     {
       key: 5,
@@ -155,7 +123,7 @@ const Page: NextPageWithLayout = () => {
       unit: 'Cái',
       import: 5,
       export: 1,
-      total:50
+      total: 50
     },
     {
       key: 6,
@@ -165,7 +133,7 @@ const Page: NextPageWithLayout = () => {
       unit: 'Cái',
       import: 5,
       export: 1,
-      total:50
+      total: 50
     }
   ]
 
@@ -188,7 +156,7 @@ const Page: NextPageWithLayout = () => {
           marginRight: '20px'
         }}
       >
-        <RangePicker presets={rangePresets} onChange={onRangeChange} />
+        <RangePicker presets={rangePresets} />
         <Select
           value={group}
           style={{ width: 150 }}
@@ -200,7 +168,7 @@ const Page: NextPageWithLayout = () => {
           icon={<SearchOutlined />}
           style={{ fontSize: 15 }}
           loading={loading}
-          onClick={()=>{
+          onClick={() => {
             // fetchListInventory()
           }}
         >

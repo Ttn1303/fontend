@@ -8,7 +8,6 @@ import {
   BankOutlined,
   FileSearchOutlined,
   HistoryOutlined,
-  HomeOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   ToolOutlined,
@@ -129,7 +128,7 @@ export default function User({ children }: LayoutProps) {
           <Sider trigger={null} collapsible collapsed={collapsed} theme="light">
             <Image
               onClick={() =>
-                user.role === 'admin'
+                user?.role === 'admin'
                   ? router.push('/user')
                   : router.push('/user/repair')
               }
@@ -139,7 +138,9 @@ export default function User({ children }: LayoutProps) {
             />
             <Menu
               mode="inline"
-              items={user.role === 'admin' ? menuItems : menuItems1}
+              items={
+                !user ? [] : user.role === 'admin' ? menuItems : menuItems1
+              }
               defaultSelectedKeys={[router.pathname]}
               onClick={menuOnClick}
             />

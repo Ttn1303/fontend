@@ -19,6 +19,10 @@ const Login: NextPageWithLayout = () => {
     try {
       setLoading(true)
       const response = await AuthService.login(values)
+      if (!response || !response[0]) {
+        notificationError('Tài khoản hoặc mật khẩu không đúng')
+        return
+      }
       if (response[0].role === 'staff') {
         notificationError('Bạn không có quyền truy cập vào website này')
         router.push('/')
@@ -99,19 +103,28 @@ const Login: NextPageWithLayout = () => {
                     label="Email"
                     name="email"
                     rules={[
-                      { required: true, message: 'Vui lòng nhập email!' }
+                      { required: true, message: 'Vui lòng nhập email!' },
+                      { type: 'email', message: 'Email không đúng định dạng!' },
+                      {
+                        max: 255,
+                        message: 'Email không được vượt quá 255 ký tự!'
+                      }
                     ]}
                   >
-                    <Input />
+                    <Input maxLength={255} />
                   </Form.Item>
                   <Form.Item
                     label="Mật khẩu"
                     name="password"
                     rules={[
-                      { required: true, message: 'Vui lòng nhập password!' }
+                      { required: true, message: 'Vui lòng nhập password!' },
+                      {
+                        max: 255,
+                        message: 'Mật khẩu không được vượt quá 255 ký tự!'
+                      }
                     ]}
                   >
-                    <Input.Password />
+                    <Input.Password maxLength={255} />
                   </Form.Item>
 
                   <Button

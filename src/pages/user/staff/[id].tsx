@@ -123,7 +123,13 @@ const Detail: NextPageWithLayout = () => {
                         <Input style={{ width: 125 }} disabled />
                       </Form.Item>
                     </Col>
-                    <Form.Item label="Chức vụ" name="role">
+                    <Form.Item
+                      label="Chức vụ"
+                      name="role"
+                      rules={[
+                        { required: true, message: 'Vui lòng chọn chức vụ!' }
+                      ]}
+                    >
                       <Select
                         style={{ width: 185 }}
                         options={[
@@ -137,11 +143,38 @@ const Detail: NextPageWithLayout = () => {
                       />
                     </Form.Item>
                   </Row>
-                  <Form.Item label="Số điện thoại" name="phone">
+                  <Form.Item
+                    label="Số điện thoại"
+                    name="phone"
+                    rules={[
+                      {
+                        required: true,
+                        message: 'Vui lòng nhập số điện thoại!'
+                      },
+                      {
+                        pattern: /^[0-9]{10}$/,
+                        message: 'Số điện thoại phải gồm 10 chữ số!'
+                      }
+                    ]}
+                  >
                     <Input maxLength={10} />
                   </Form.Item>
-                  <Form.Item label="Địa chỉ" name="address">
-                    <Input />
+                  <Form.Item
+                    label="Địa chỉ"
+                    name="address"
+                    rules={[
+                      {
+                        required: true,
+                        whitespace: true,
+                        message: 'Vui lòng nhập địa chỉ!'
+                      },
+                      {
+                        max: 255,
+                        message: 'Địa chỉ không được vượt quá 255 ký tự!'
+                      }
+                    ]}
+                  >
+                    <Input maxLength={255} />
                   </Form.Item>
                   <Form.Item>
                     <Space

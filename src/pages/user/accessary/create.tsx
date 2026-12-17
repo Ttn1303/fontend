@@ -32,10 +32,15 @@ const Create: NextPageWithLayout = () => {
   const [confirmLoading, setConfirmLoading] = useState<boolean>(false)
 
   const fetchListGroupService = async () => {
-    const groupRes = await accessaryService.getListGroup()
-    formatGroup(groupRes)
-    const unitRes = await accessaryService.getListUnit()
-    formatUnit(unitRes)
+    try {
+      const groupRes = await accessaryService.getListGroup()
+      if (groupRes) formatGroup(groupRes)
+      const unitRes = await accessaryService.getListUnit()
+      if (unitRes) formatUnit(unitRes)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
+    }
   }
 
   useEffect(() => {
@@ -44,7 +49,7 @@ const Create: NextPageWithLayout = () => {
 
   const formatGroup = (groups: AccessaryGroup[]) => {
     const options = [{ value: 0, label: '-- Nhóm hàng --' }]
-    groups.forEach(val => {
+    ;(groups || []).forEach(val => {
       options.push({
         value: val.id,
         label: val.name
@@ -55,7 +60,7 @@ const Create: NextPageWithLayout = () => {
 
   const formatUnit = (units: Unit[]) => {
     const options = [{ value: 0, label: '-- Đơn vị --' }]
-    units.forEach(val => {
+    ;(units || []).forEach(val => {
       options.push({
         value: val.id,
         label: val.name
@@ -92,6 +97,10 @@ const Create: NextPageWithLayout = () => {
   }
 
   const onAddGroup = async () => {
+    if (!groupName.trim()) {
+      notificationError('Vui lòng nhập tên nhóm hàng!')
+      return
+    }
     try {
       setConfirmLoading(true)
       await accessaryService.addAccessaryGroup(groupName)
@@ -138,10 +147,19 @@ const Create: NextPageWithLayout = () => {
         onFinish={onSubmit}
         autoComplete="off"
       >
-        <Form.Item label="Nhóm hàng" style={{ marginBottom: 0 }}>
+        <Form.Item label="Nhóm hàng" style={{ marginBottom: 0 }} required>
           <Form.Item
             name="accessary_group_id"
             initialValue={0}
+            rules={[
+              { required: true, message: 'Vui lòng chọn nhóm hàng!' },
+              {
+                validator: (_, value) =>
+                  value && value !== 0
+                    ? Promise.resolve()
+                    : Promise.reject(new Error('Vui lòng chọn nhóm hàng!'))
+              }
+            ]}
             style={{ display: 'inline-block', width: 'calc(90% - 10px)' }}
           >
             <Select options={groupOptions} />
@@ -177,7 +195,10 @@ const Create: NextPageWithLayout = () => {
               confirmLoading={confirmLoading}
             >
               <span>Tên nhóm hàng:</span>
-              <Input onChange={e => setGroupName(e.target.value)} />
+              <Input
+                maxLength={255}
+                onChange={e => setGroupName(e.target.value)}
+              />
             </Modal>
           </Form.Item>
         </Form.Item>
@@ -185,29 +206,77 @@ const Create: NextPageWithLayout = () => {
         <Form.Item
           label="Mã hàng"
           name="code"
-          rules={[{ required: true, message: 'Vui lòng nhập mã hàng!' }]}
+          rules={[
+            {
+              required: true,
+              whitespace: true,
+              message: 'Vui lòng nhập mã hàng!'
+            },
+            { max: 255, message: 'Mã hàng không được vượt quá 255 ký tự!' }
+          ]}
         >
-          <Input />
+          <Input maxLength={255} />
         </Form.Item>
         <Form.Item
           label="Tên hàng"
           name="name"
-          rules={[{ required: true, message: 'Vui lòng nhập tên mặt hàng!' }]}
+          rules={[
+            {
+              required: true,
+              whitespace: true,
+              message: 'Vui lòng nhập tên mặt hàng!'
+            },
+            { max: 255, message: 'Tên mặt hàng không được vượt quá 255 ký tự!' }
+          ]}
         >
-          <Input />
+          <Input maxLength={255} />
         </Form.Item>
-        <Form.Item label="Đơn vị tính" name="unit_id" initialValue={0}>
+        <Form.Item
+          label="Đơn vị tính"
+          name="unit_id"
+          initialValue={0}
+          rules={[
+            { required: true, message: 'Vui lòng chọn đơn vị tính!' },
+            {
+              validator: (_, value) =>
+                value && value !== 0
+                  ? Promise.resolve()
+                  : Promise.reject(new Error('Vui lòng chọn đơn vị tính!'))
+            }
+          ]}
+        >
           <Select options={unitOptions} />
         </Form.Item>
         <Form.Item
           label="Giá bán"
           name="price"
-          rules={[{ required: true, message: 'Vui lòng nhập giá bán!' }]}
+          rules={[
+            { required: true, message: 'Vui lòng nhập giá bán!' },
+            {
+              pattern: /^[0-9]+$/,
+              message: 'Giá bán phải là số nguyên dương!'
+            },
+            {
+              validator: (_, value) =>
+                !value || Number(value) <= 2147483647
+                  ? Promise.resolve()
+                  : Promise.reject(
+                      new Error('Giá bán quá lớn (tối đa 2147483647)!')
+                    )
+            }
+          ]}
         >
-          <Input />
+          <Input maxLength={10} />
         </Form.Item>
-        <Form.Item label="Miêu tả" name="description" initialValue={''}>
-          <Input />
+        <Form.Item
+          label="Miêu tả"
+          name="description"
+          initialValue=""
+          rules={[
+            { max: 255, message: 'Miêu tả không được vượt quá 255 ký tự!' }
+          ]}
+        >
+          <Input maxLength={255} />
         </Form.Item>
         <Form.Item>
           <Space style={{ display: 'flex', marginLeft: '100px' }}>

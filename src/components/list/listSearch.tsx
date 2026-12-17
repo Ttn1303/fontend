@@ -36,17 +36,18 @@ const Search = (props: Props) => {
   const onDelete = async (repair: Repair) => {
     try {
       setLoadingButton(true)
-      const response = await repairService.DeleteRepairById(repair.id)
-      if (response) notificationSuccess('Xóa phiếu sửa chữa thành công!')
-      else notificationError('Xóa phiếu sửa chữa thất bại!')
+      await repairService.DeleteRepairById(repair.id)
+      notificationSuccess('Xóa phiếu sửa chữa thành công!')
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         const status = error.response?.status
         if (status === 500) {
           notification.destroy()
           notificationError('Phiếu sữa chữa này không tồn tại!')
+          return
         }
       }
+      notificationError('Xóa phiếu sửa chữa thất bại!')
     } finally {
       setLoadingButton(false)
     }
@@ -72,14 +73,18 @@ const Search = (props: Props) => {
     {
       title: 'Ngày lập phiếu',
       render: (_, data) => {
-        const date = dayjs(data.created_at).format('DD/MM/YYYY')
+        const date = data.created_at
+          ? dayjs(data.created_at).format('DD/MM/YYYY')
+          : ''
         return <>{date}</>
       }
     },
     {
       title: 'Ngày hẹn',
       render: (_, data) => {
-        const date = dayjs(data.appointmentDate).format('DD/MM/YYYY')
+        const date = data.appointmentDate
+          ? dayjs(data.appointmentDate).format('DD/MM/YYYY')
+          : ''
         return <>{date}</>
       }
     },

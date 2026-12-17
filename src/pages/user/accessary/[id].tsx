@@ -18,11 +18,10 @@ import {
 } from 'antd'
 
 import User from '@/components/layouts/user'
-import { notificationError, notificationSuccess } from '@/helpers/notification'
+import { notificationError } from '@/helpers/notification'
 import axios from 'axios'
 import { accessaryService } from '@/services/accessary'
-import { UserInfo, UserPayload } from '@/types/user'
-import { userService } from '@/services/user'
+import { UserInfo } from '@/types/user'
 import { Accessary } from '@/types/accessary'
 import { ReceiptDetail } from '@/types/receipt'
 
@@ -35,11 +34,13 @@ const Detail: NextPageWithLayout = () => {
   const [formModal] = Form.useForm()
 
   const fetchServiceUser = async () => {
-    const staffRes = await accessaryService.getListUser()
-    const staff = staffRes.filter(staff => staff.role === 'admin')
-
-    if (staff) {
+    try {
+      const staffRes = await accessaryService.getListUser()
+      const staff = (staffRes || []).filter(staff => staff?.role === 'admin')
       formatAdmin(staff)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
     }
   }
 
@@ -64,14 +65,16 @@ const Detail: NextPageWithLayout = () => {
   }, [router])
 
   useEffect(() => {
-    formModal.setFieldsValue({ ...acces })
+    if (acces) {
+      formModal.setFieldsValue({ ...acces })
+    }
   }, [acces])
 
   const formatAdmin = (staffs: UserInfo[]) => {
     const options = [{ value: '', label: '--Người nhập--' }]
-    staffs.forEach(val => {
+    ;(staffs || []).forEach(val => {
       options.push({
-        value: val.id.toString(),
+        value: val.id?.toString() || '',
         label: val.name
       })
     })
@@ -156,10 +159,18 @@ const Detail: NextPageWithLayout = () => {
                         label="Mã phiếu"
                         name="receipt_name"
                         rules={[
-                          { required: true, message: 'Vui lòng nhập mã phiếu!' }
+                          {
+                            required: true,
+                            whitespace: true,
+                            message: 'Vui lòng nhập mã phiếu!'
+                          },
+                          {
+                            max: 255,
+                            message: 'Mã phiếu không được vượt quá 255 ký tự!'
+                          }
                         ]}
                       >
-                        <Input />
+                        <Input maxLength={255} />
                       </Form.Item>
                     </Col>
                     <Form.Item
@@ -169,6 +180,17 @@ const Detail: NextPageWithLayout = () => {
                         {
                           required: true,
                           message: 'Vui lòng chọn ngày nhập!'
+                        },
+                        {
+                          validator: (_, value) => {
+                            if (!value) return Promise.resolve()
+                            const year = value.year()
+                            return year >= 1970 && year <= 2037
+                              ? Promise.resolve()
+                              : Promise.reject(
+                                  new Error('Năm phải từ 1970 đến 2037!')
+                                )
+                          }
                         }
                       ]}
                     >
@@ -184,7 +206,7 @@ const Detail: NextPageWithLayout = () => {
                         message: 'Vui lòng chọn người nhập hàng!'
                       }
                     ]}
-                    initialValue={''}
+                    initialValue=""
                   >
                     <Select style={{ width: '100%' }} options={adminOptions} />
                   </Form.Item>
@@ -205,6 +227,8 @@ const Detail: NextPageWithLayout = () => {
                       >
                         <InputNumber
                           min={1}
+                          max={2147483647}
+                          precision={0}
                           value={quantity}
                           onChange={value => setQuantity(value)}
                         />
@@ -213,16 +237,52 @@ const Detail: NextPageWithLayout = () => {
                     <Form.Item
                       label="Giá nhập"
                       name="import_price"
+                      dependencies={['quantity']}
                       rules={[
-                        { required: true, message: 'Vui lòng nhập giá nhập!' }
+                        { required: true, message: 'Vui lòng nhập giá nhập!' },
+                        {
+                          pattern: /^[0-9]+$/,
+                          message: 'Giá nhập phải là số nguyên dương!'
+                        },
+                        ({ getFieldValue }) => ({
+                          validator(_, value) {
+                            if (!value) return Promise.resolve()
+                            const price = Number(value)
+                            if (price > 2147483647) {
+                              return Promise.reject(
+                                new Error(
+                                  'Giá nhập quá lớn (tối đa 2147483647)!'
+                                )
+                              )
+                            }
+                            const qty = Number(getFieldValue('quantity') || 0)
+                            if (qty * price > 2147483647) {
+                              return Promise.reject(
+                                new Error(
+                                  'Tổng tiền (số lượng × giá nhập) vượt quá 2147483647!'
+                                )
+                              )
+                            }
+                            return Promise.resolve()
+                          }
+                        })
                       ]}
                     >
-                      <Input />
+                      <Input maxLength={10} />
                     </Form.Item>
                   </Row>
 
-                  <Form.Item label="Ghi chú" name="note">
-                    <Input />
+                  <Form.Item
+                    label="Ghi chú"
+                    name="note"
+                    rules={[
+                      {
+                        max: 255,
+                        message: 'Ghi chú không được vượt quá 255 ký tự!'
+                      }
+                    ]}
+                  >
+                    <Input maxLength={255} />
                   </Form.Item>
                   <Form.Item>
                     <Space

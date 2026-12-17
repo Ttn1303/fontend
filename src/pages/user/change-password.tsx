@@ -7,6 +7,7 @@ import type { NextPageWithLayout } from '@/types/next-page'
 import { ChangePasswordPayload } from '@/types/auth'
 import User from '@/components/layouts/user'
 import { AuthService } from '@/services/auth'
+import { notificationError } from '@/helpers/notification'
 
 const ChangePassword: NextPageWithLayout = () => {
   const router = useRouter()
@@ -16,10 +17,10 @@ const ChangePassword: NextPageWithLayout = () => {
     setLoading(true)
     try {
       await AuthService.changePassword(values)
-      console.log(values)
       router.push('/user')
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
+        notificationError('Đổi mật khẩu thất bại!')
       }
     } finally {
       setLoading(false)
@@ -49,19 +50,58 @@ const ChangePassword: NextPageWithLayout = () => {
           onFinish={onSubmit}
           autoComplete="off"
         >
-          <Form.Item label="Mật khẩu cũ" name="old_password">
-            <Input.Password />
+          <Form.Item
+            label="Mật khẩu cũ"
+            name="old_password"
+            rules={[
+              { required: true, message: 'Vui lòng nhập mật khẩu cũ!' },
+              {
+                max: 255,
+                message: 'Mật khẩu cũ không được vượt quá 255 ký tự!'
+              }
+            ]}
+          >
+            <Input.Password maxLength={255} />
           </Form.Item>
 
-          <Form.Item label="Mật khẩu mới" name="new_password">
-            <Input.Password />
+          <Form.Item
+            label="Mật khẩu mới"
+            name="new_password"
+            rules={[
+              { required: true, message: 'Vui lòng nhập mật khẩu mới!' },
+              { min: 6, message: 'Mật khẩu mới phải có ít nhất 6 ký tự!' },
+              {
+                max: 255,
+                message: 'Mật khẩu mới không được vượt quá 255 ký tự!'
+              }
+            ]}
+          >
+            <Input.Password maxLength={255} />
           </Form.Item>
 
           <Form.Item
             label="Nhập lại mật khẩu mới"
             name="new_password_confirmation"
+            dependencies={['new_password']}
+            rules={[
+              { required: true, message: 'Vui lòng nhập lại mật khẩu mới!' },
+              {
+                max: 255,
+                message: 'Mật khẩu nhập lại không được vượt quá 255 ký tự!'
+              },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('new_password') === value) {
+                    return Promise.resolve()
+                  }
+                  return Promise.reject(
+                    new Error('Mật khẩu nhập lại không khớp!')
+                  )
+                }
+              })
+            ]}
           >
-            <Input.Password />
+            <Input.Password maxLength={255} />
           </Form.Item>
 
           <div

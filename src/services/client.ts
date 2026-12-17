@@ -5,13 +5,12 @@ export const client = axios.create({
   timeout: 0
 })
 
-
 const responseSuccessInterceptor = (response: AxiosResponse) => {
-  return response.data.result
+  return response.data?.result
 }
 
 const responseErrorInterceptor = (error: AxiosError) => {
-  if (error.response?.status === 404) {
+  if (error.response?.status === 404 && typeof window !== 'undefined') {
     window.location.href = '/404'
   }
   return Promise.reject(error)
