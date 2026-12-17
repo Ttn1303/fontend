@@ -46,8 +46,13 @@ const Detail: NextPageWithLayout = () => {
   }
 
   const fetchServiceRepair = async () => {
-    const res = await repairService.getRepairbyId(router.query.id)
-    if (res) setRepair(res)
+    try {
+      const res = await repairService.getRepairbyId(router.query.id)
+      if (res) setRepair(res)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
+    }
   }
 
   const fetchServiceRepairDetail = async () => {
@@ -66,18 +71,23 @@ const Detail: NextPageWithLayout = () => {
   }
 
   const fetchListAccessaryService = async () => {
-    const payload: AccessaryPayload = {
-      group: '',
-      page: 1,
-      page_size: 10
+    try {
+      const payload: AccessaryPayload = {
+        group: '',
+        page: 1,
+        page_size: 10
+      }
+      const accessary = await accessaryService.getListAccessary(payload)
+      if (accessary?.data) formatAccessarySelect(accessary.data)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
     }
-    const accessary = await accessaryService.getListAccessary(payload)
-    formatAccessarySelect(accessary.data)
   }
 
   const formatAccessarySelect = (select: Accessary[]) => {
     const options: AccessarySelect[] = []
-    select.forEach(val => {
+    ;(select || []).forEach(val => {
       options.push({
         value: val.id,
         label: val.name
@@ -115,11 +125,7 @@ const Detail: NextPageWithLayout = () => {
   const onUpdate = async (payments: TableAccessaryInforData[]) => {
     try {
       setLoading(true)
-      const update = await repairDetailService.payment(
-        repair?.id,
-        totalPrice,
-        payments
-      )
+      await repairDetailService.payment(repair?.id, totalPrice, payments)
       notificationSuccess('Thanh toán thành công!')
       // if (update) {
       // } else notificationError('Mặt hàng này không tồn tại!')
@@ -259,7 +265,10 @@ const Detail: NextPageWithLayout = () => {
                 Thông tin phiếu sửa chữa {repair?.code}
               </div>
               <span>
-                Ngày tạo: {dayjs(repair?.created_at).format('DD/MM/YYYY')}
+                Ngày tạo:{' '}
+                {repair?.created_at
+                  ? dayjs(repair.created_at).format('DD/MM/YYYY')
+                  : ''}
               </span>
             </div>
           </>

@@ -27,17 +27,18 @@ const Accessaries = (props: Props) => {
   const onDelete = async (accessary: Accessary) => {
     try {
       setLoadingButton(true)
-      const response = await accessaryService.deleteAccessaryById(accessary.id)
-      if (response) notificationSuccess('Xóa phụ tùng thành công!')
-      else notificationError('Xóa phụ tùng thất bại!')
+      await accessaryService.deleteAccessaryById(accessary.id)
+      notificationSuccess('Xóa phụ tùng thành công!')
     } catch (error: unknown) {
       if (axios.isAxiosError(error)) {
         const status = error.response?.status
         if (status === 500) {
           notification.destroy()
           notificationError('Phụ tùng này không tồn tại!')
+          return
         }
       }
+      notificationError('Xóa phụ tùng thất bại!')
     } finally {
       setLoadingButton(false)
     }
@@ -51,7 +52,7 @@ const Accessaries = (props: Props) => {
     },
     {
       title: 'Nhóm Hàng',
-      render: (_, data) => <>{data.accessary_group.name}</>
+      render: (_, data) => <>{data?.accessary_group?.name || ''}</>
     },
     {
       title: 'Mã Hàng',
@@ -63,7 +64,7 @@ const Accessaries = (props: Props) => {
     },
     {
       title: 'ĐVT',
-      render: (_, data) => <>{data.unit.name}</>
+      render: (_, data) => <>{data?.unit?.name || ''}</>
     },
     {
       title: 'Giá Bán',

@@ -19,7 +19,7 @@ type Prop = {
 export function Chart(prop: Prop) {
   const { sales } = prop
   const maxPrince = useMemo(
-    () => Math.max(...sales.map(price => price)),
+    () => Math.max(...(sales || []).map(price => price || 0), 0),
     [sales]
   )
   const options = {
@@ -28,7 +28,7 @@ export function Chart(prop: Prop) {
     scales: {
       x: {
         title: {
-          align: 'end',
+          align: 'end' as const,
           color: 'red',
           display: true,
           text: 'Thời gian ( Tháng )'
@@ -37,10 +37,11 @@ export function Chart(prop: Prop) {
       y: {
         max: maxPrince,
         ticks: {
-          callback: (value: number) => (value != 0 ? `${value / 100000}` : 0)
+          callback: (value: number | string) =>
+            Number(value) !== 0 ? `${Number(value) / 100000}` : 0
         },
         title: {
-          align: 'end',
+          align: 'end' as const,
           color: 'red',
           display: true,
           text: 'Đơn vị tính ( triệu VNĐ)'
@@ -54,7 +55,7 @@ export function Chart(prop: Prop) {
       title: {
         display: true,
         text: 'Biểu đồ doanh thu theo tháng ',
-        position: 'bottom'
+        position: 'bottom' as const
       }
     }
   }

@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-  Page,
-  Text,
-  View,
-  Document,
-  StyleSheet,
-  Image
-} from '@react-pdf/renderer'
+import { Page, Text, View, Document, StyleSheet } from '@react-pdf/renderer'
 
 // Create styles
 const styles = StyleSheet.create({
@@ -47,7 +40,7 @@ export const MyDocument = () => (
           backgroundColor: 'white'
         }}
       >
-        <View >
+        <View>
           {/* <Image src="/images/logo.jpg" style={styles.image} /> */}
           <Text>
             <p style={styles.head}>GARAGE - N&N</p>

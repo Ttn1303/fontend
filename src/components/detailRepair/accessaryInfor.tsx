@@ -67,7 +67,7 @@ const AccessaryInfor = (props: Props) => {
     {
       title: 'Thành tiền',
       render: (_, data) => {
-        const total = data.price * data.quantity
+        const total = (data.price || 0) * (data.quantity || 0)
         return formatPrice(total)
       }
     },
@@ -118,7 +118,7 @@ const AccessaryInfor = (props: Props) => {
     {
       title: 'Thành tiền',
       render: (_, data) => {
-        const total = data.price * data.quantity
+        const total = (data.price || 0) * (data.quantity || 0)
         return formatPrice(total)
       }
     }
@@ -136,8 +136,8 @@ const AccessaryInfor = (props: Props) => {
         bordered
         summary={pageData => {
           let totalPrice = 0
-          pageData.forEach(({ price, quantity }) => {
-            totalPrice += price * quantity
+          pageData?.forEach(({ price, quantity }) => {
+            totalPrice += (price || 0) * (quantity || 0)
           })
           onChangeTotal(totalPrice)
           return (

@@ -100,33 +100,51 @@ const Create: NextPageWithLayout = () => {
                     label="Email"
                     name="email"
                     rules={[
-                      { required: true, message: 'Vui lòng nhập email!' }
+                      { required: true, message: 'Vui lòng nhập email!' },
+                      { type: 'email', message: 'Email không đúng định dạng!' },
+                      {
+                        max: 255,
+                        message: 'Email không được vượt quá 255 ký tự!'
+                      }
                     ]}
                   >
-                    <Input />
+                    <Input maxLength={255} />
                   </Form.Item>
                   <Form.Item
                     label="Mật khẩu"
                     name="password"
                     rules={[
-                      { required: true, message: 'Vui lòng nhập mật khẩu!' }
+                      { required: true, message: 'Vui lòng nhập mật khẩu!' },
+                      { min: 6, message: 'Mật khẩu phải có ít nhất 6 ký tự!' },
+                      {
+                        max: 255,
+                        message: 'Mật khẩu không được vượt quá 255 ký tự!'
+                      }
                     ]}
                   >
-                    <Input.Password />
+                    <Input.Password maxLength={255} />
                   </Form.Item>
                   <Form.Item
                     label="Tên nhân viên"
                     name="name"
                     rules={[
-                      { required: true, message: 'Vui lòng nhập họ và tên!' }
+                      {
+                        required: true,
+                        whitespace: true,
+                        message: 'Vui lòng nhập họ và tên!'
+                      },
+                      {
+                        max: 255,
+                        message: 'Họ và tên không được vượt quá 255 ký tự!'
+                      }
                     ]}
                   >
-                    <Input />
+                    <Input maxLength={255} />
                   </Form.Item>
                   <Row>
                     <Col span={6}>
                       <Form.Item label="Tuổi" name="age">
-                        <InputNumber min={0} />
+                        <InputNumber min={0} max={150} precision={0} />
                       </Form.Item>
                     </Col>
                     <Col span={8}>
@@ -139,7 +157,7 @@ const Create: NextPageWithLayout = () => {
                             message: 'Vui lòng chọn giới tính!'
                           }
                         ]}
-                        initialValue={''}
+                        initialValue=""
                       >
                         <Select
                           style={{ width: 125 }}
@@ -157,7 +175,7 @@ const Create: NextPageWithLayout = () => {
                       rules={[
                         { required: true, message: 'Vui lòng chọn chức vụ!' }
                       ]}
-                      initialValue={''}
+                      initialValue=""
                     >
                       <Select
                         style={{ width: 185 }}
@@ -174,11 +192,38 @@ const Create: NextPageWithLayout = () => {
                     </Form.Item>
                   </Row>
 
-                  <Form.Item label="Số điện thoại" name="phone">
+                  <Form.Item
+                    label="Số điện thoại"
+                    name="phone"
+                    rules={[
+                      {
+                        required: true,
+                        message: 'Vui lòng nhập số điện thoại!'
+                      },
+                      {
+                        pattern: /^[0-9]{10}$/,
+                        message: 'Số điện thoại phải gồm 10 chữ số!'
+                      }
+                    ]}
+                  >
                     <Input maxLength={10} />
                   </Form.Item>
-                  <Form.Item label="Địa chỉ" name="address">
-                    <Input />
+                  <Form.Item
+                    label="Địa chỉ"
+                    name="address"
+                    rules={[
+                      {
+                        required: true,
+                        whitespace: true,
+                        message: 'Vui lòng nhập địa chỉ!'
+                      },
+                      {
+                        max: 255,
+                        message: 'Địa chỉ không được vượt quá 255 ký tự!'
+                      }
+                    ]}
+                  >
+                    <Input maxLength={255} />
                   </Form.Item>
                   <Form.Item>
                     <Space

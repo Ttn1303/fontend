@@ -3,12 +3,12 @@ const path = require('path')
 
 const buildEslintCommand = filenames =>
   `next lint --fix --file ${filenames
-    .map(f => path.relative(process.cwd(), f))
+    .map(f => `"${path.relative(process.cwd(), f)}"`)
     .join(' --file ')}`
 
 const prettierCommand = filenames => [
-  `yarn eslint --fix ${filenames.join(' ')}`,
-  `yarn prettier --write ${filenames.join(' ')}`
+  `yarn eslint --fix ${filenames.map(f => `"${f}"`).join(' ')}`,
+  `yarn prettier --write ${filenames.map(f => `"${f}"`).join(' ')}`
 ]
 
 module.exports = {

@@ -22,7 +22,7 @@ const Page: NextPageWithLayout = () => {
     Transaction[]
   >([])
   const userLocalInfo = useLocalStorage<UserInfo>('user', null)
-  const role = roleSelect.find(item => item.value === userLocalInfo[0].role)
+  const role = roleSelect.find(item => item.value === userLocalInfo[0]?.role)
 
   const fetchListRepair = async () => {
     try {
@@ -31,9 +31,9 @@ const Page: NextPageWithLayout = () => {
         page: 1,
         page_size: 10
       }
-      const { data } = await repairService.getListRepair(payload)
-      if (data) {
-        setListRepair(data)
+      const res = await repairService.getListRepair(payload)
+      if (res?.data) {
+        setListRepair(res.data)
       }
       const transaction = await repairService.getTransaction()
       if (transaction) {
@@ -46,8 +46,13 @@ const Page: NextPageWithLayout = () => {
   }
 
   const fetchSales = async () => {
-    const sales = await repairService.getSales()
-    if (sales) getSale(sales)
+    try {
+      const sales = await repairService.getSales()
+      if (sales) getSale(sales)
+    } catch {
+      notification.destroy()
+      notificationError('Không tìm thấy dữ liệu')
+    }
   }
 
   useEffect(() => {
@@ -143,7 +148,7 @@ const Page: NextPageWithLayout = () => {
                 fontWeight: '500'
               }}
             >
-              Họ và tên: {userLocalInfo[0].name}
+              Họ và tên: {userLocalInfo[0]?.name || ''}
             </p>
             <p
               style={{

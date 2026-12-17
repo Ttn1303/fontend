@@ -23,19 +23,19 @@ const History = (props: Props) => {
     },
     {
       title: 'Mã phiếu nhập',
-      render: (_, data) => <>{data.receipt.receipt_name}</>
+      render: (_, data) => <>{data?.receipt?.receipt_name || ''}</>
     },
     {
       title: 'Tên mặt hàng',
-      render: (_, data) => <>{data.accessary.name}</>
+      render: (_, data) => <>{data?.accessary?.name || ''}</>
     },
     {
       title: 'Người nhập',
-      render: (_, data) => <>{data.receipt.user.name}</>
+      render: (_, data) => <>{data?.receipt?.user?.name || ''}</>
     },
     {
       title: 'Ngày nhập',
-      render: (_, data) => <>{data.receipt.receipt_date}</>
+      render: (_, data) => <>{data?.receipt?.receipt_date || ''}</>
     },
     {
       title: 'Số Lượng',
@@ -48,7 +48,7 @@ const History = (props: Props) => {
     },
     {
       title: 'Tổng tiền',
-      render: (_, data) => <>{data.receipt.total}</>
+      render: (_, data) => <>{data?.total ?? data?.receipt?.total ?? ''}</>
     }
   ]
 

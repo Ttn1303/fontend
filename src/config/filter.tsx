@@ -40,8 +40,8 @@ const FilterRepair = (props: Props) => {
       const selected = status.find(
         status => status.value === router.query.status
       )
-      onChangeStatus(selected?.value.toString() || '')
-      fetchData(selected?.value.toString() || '', selectedSearch)
+      onChangeStatus(selected?.value?.toString() || '')
+      fetchData(selected?.value?.toString() || '', selectedSearch)
     }
   }, [status, router.query.status])
 
@@ -72,7 +72,7 @@ const FilterRepair = (props: Props) => {
       </Button>
       <Space wrap>
         <Select
-          defaultValue={''}
+          defaultValue=""
           style={{ width: 150 }}
           onChange={value => onChangeStatus(value)}
           options={status}
